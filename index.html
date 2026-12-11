@@ -999,6 +999,10 @@ function vNet(){
  <div class="card"><h3>Crea una partita</h3><p class="sub l">Il tuo telefono farà da centro del villaggio: tienilo con l’app aperta per tutta la partita.</p><button class="btn big red" data-a="create" ${st.off?'disabled':''}>Crea una partita</button></div>
  <div class="card"><h3>Entra in una partita</h3><label for="code">Codice di 4 lettere</label><div class="join"><input type="text" id="code" data-in="code" value="${esc(DR.code)}" maxlength="4" autocomplete="off" placeholder="ABCD"><button class="btn red" data-a="join" ${st.off?'disabled':''}>Entra</button></div>${last&&!st.off?`<button class="link" data-a="rejoin">Rientra nella partita ${esc(last)}</button>`:''}</div>`);
 }
+function vInvite(){
+ const st=netState(),cd=esc(DR.code);
+ return scr(topNav('Invito',{back:'home'}),`<div class="pass" style="min-height:auto;padding-top:24px">${IC.sig}<p class="lbl">Ti hanno chiamato nel villaggio</p><div class="code">${cd}</div><p class="sub">Scrivi il tuo nome e tocca Entra: finirai direttamente nella partita.</p></div><div class="card"><label for="nick">Il tuo nome</label><input type="text" id="nick" data-in="nick" value="${esc(DR.nick)}" maxlength="20" autocomplete="off" placeholder="Come ti chiamano">${st.note}</div>`,`<button class="btn big red" data-a="join" ${st.off?'disabled':''}>Entra nella partita</button>`);
+}
 function vGallery(){
  return scr(topNav('I personaggi',{back:'home'}),`<div class="card howto"><h3>Come si gioca</h3><p>Di notte il villaggio chiude gli occhi: il branco sceglie una preda e chi ha un potere lo usa in segreto. All’alba si scopre chi ha lasciato il villaggio, si discute e si vota chi cacciare.</p><p>Il villaggio vince quando il branco sparisce. Il branco vince quando è numeroso quanto il resto del villaggio. Alcuni ruoli giocano in solitaria.</p></div>${secT('Tocca una carta')}<div class="gal">${[...ORDER,'contadino'].map(k=>`<button class="gc" data-a="showrole" data-v="${k}"><span class="art">${art(k)}</span><b>${ROLES[k].n}</b><small>${TEAMS[ROLES[k].t]}</small></button>`).join('')}</div>`)+vOvl();
 }
@@ -1099,7 +1103,7 @@ function render(){
  justSel=sel!==renderedSel?sel:null;renderedSel=sel;
  const sk=VIEW+'|'+(g&&(VIEW==='local'||VIEW==='online'||VIEW==='deal'||VIEW==='setup')?[g.status,g.step,g.L?g.L.i+g.L.sub:'',g.D?g.D.i+g.D.sub:''].join(','):'')+(ovl?'|o':'');const fresh=sk!==sceneKey;sceneKey=sk;
  const ae=document.activeElement,fid=ae&&ae.id&&/INPUT|SELECT/.test(ae.tagName)?ae.id:null,ss=fid&&ae.selectionStart,se=fid&&ae.selectionEnd;
- $('#app').innerHTML=VIEW==='splash'?vSplash():VIEW==='home'?vHome():VIEW==='net'?vNet():VIEW==='roles'?vGallery():VIEW==='past'?vPast():VIEW==='setup'?vSetup():VIEW==='local'?vLocal():VIEW==='deal'?vDeal():vOnline();
+ $('#app').innerHTML=VIEW==='invite'?vInvite():VIEW==='splash'?vSplash():VIEW==='home'?vHome():VIEW==='net'?vNet():VIEW==='roles'?vGallery():VIEW==='past'?vPast():VIEW==='setup'?vSetup():VIEW==='local'?vLocal():VIEW==='deal'?vDeal():vOnline();
  if(fid){const n=document.getElementById(fid);if(n){n.focus();try{if(ss!=null)n.setSelectionRange(ss,se)}catch{}}}
  const root=$('#app').firstElementChild;if(fresh&&root)root.classList.add('enter');
  document.body.classList.toggle('embers-on',VIEW==='splash'||VIEW==='home'||document.body.dataset.ph==='night');
@@ -1192,13 +1196,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.det)OPEN[d.id]=d.open},true);
 document.addEventListener('keydown',e=>{
- if(e.key==='Enter'){const k=e.target.dataset?.in;if(k==='village')e.target.blur();else if(k==='add')H.addp();else if(k==='code')H.join();else if(VIEW==='splash')H.start()}
+ if(e.key==='Enter'){const k=e.target.dataset?.in;if(k==='nick'&&VIEW==='invite'){H.join();return}if(k==='village')e.target.blur();else if(k==='add')H.addp();else if(k==='code')H.join();else if(VIEW==='splash')H.start()}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset?.in;if(k){DR[k]=k==='code'?e.target.value.toUpperCase():e.target.value;if(k==='nick')lss('lif_name',e.target.value.trim());if(k==='village'&&G&&G.mode!=='online'){const v=e.target.value.trim();if(v){G.village=v;saveLocal()}}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.ch==='vname'){lss('lif_vname',t.value);speak('Questa è la mia voce.',true)}if(t.dataset?.in==='village'&&G&&G.mode==='online'&&G.host===PID){const v=t.value.trim();DR.village=null;if(v&&v!==G.village)editLobby(()=>{G.village=v.slice(0,30)})}});
 try{speechSynthesis.onvoiceschanged=()=>{if(voice&&(VIEW==='setup'||VIEW==='online'||sheet))render()}}catch{}
 document.documentElement.style.setProperty('--cover',`url("${COVER}")`);
 document.getElementById('bgd').innerHTML=BGD;
+if(typeof DR!=='undefined'&&DR.code&&CAN_LINK)VIEW='invite';
 render();
 
 }
