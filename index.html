@@ -373,6 +373,7 @@ select{font:500 16px Rubik,system-ui,sans-serif;width:100%;min-height:50px;paddi
 .vname{text-align:center;margin:18px 0 0}.vname h3{font-size:30px;margin:4px 0 0}
 #veil h2 .w{display:inline-block;white-space:nowrap}
 #veil h2.long{font-size:clamp(40px,11vw,76px)}
+.tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
 </style>
 </head>
 <body data-ph="home">
@@ -769,12 +770,16 @@ function startHostPeer(code,fresh){
   else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){toast('Non riesco a raggiungere il servizio che collega i telefoni: riprovo…');reconnectT=setTimeout(()=>startHostPeer(code,false),4000)}
  });
 }
+let JS={stage:'',code:'',tries:0,t0:0};
+function joinInfo(){return JS}
+function netReady(){return !!(peer&&peer.open)}
 function startPlayerPeer(code){
+ if(JS.code!==code)JS={stage:'server',code,tries:0,t0:Date.now()};else JS.stage='server';
  stopSubs();try{peer=new Peer({debug:0,...(ICE||{})})}catch(e){return blocked(e)}
  const connect=()=>{
   if(!peer||peer.destroyed)return;
   let c;try{c=peer.connect(PEER_ID(code),{reliable:true})}catch(e){blocked(e);return}hostConn=c;
-  c.on('open',()=>{everConnected=true;c.send({type:'join',pid:PID,name:DR.nick.trim()||'?'})});
+  c.on('open',()=>{everConnected=true;JS.stage='ok';c.send({type:'join',pid:PID,name:DR.nick.trim()||'?'})});
   c.on('data',d=>{
    if(!d)return;
    if(d.type==='state'){const ng=d.G;if(G&&G.code===ng.code&&ng.rev<G.rev)return;const mine=acts[PID];G=ng;acts=d.acts||{};if(mine&&mine.k===G.step&&!acts[PID])acts[PID]=mine;VIEW='online';onGame()}
@@ -783,10 +788,10 @@ function startPlayerPeer(code){
   });
   c.on('close',()=>{if(peer&&!peer.destroyed){render();reconnectT=setTimeout(connect,2500)}});
  };
- peer.on('open',connect);
+ peer.on('open',()=>{JS.stage='host';render();connect()});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch{}});
  peer.on('error',e=>{
-  if(e.type==='peer-unavailable'){if(!G){toast('Nessuna partita aperta con il codice '+code+'.');stopSubs();VIEW='net';render()}else{reconnectT=setTimeout(connect,3000)}}
+  if(e.type==='peer-unavailable'){JS.tries++;if(!G&&JS.tries>=6){JS.stage='missing';render()}else{reconnectT=setTimeout(connect,2500)}}
   else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){toast('Non riesco a raggiungere il servizio che collega i telefoni: riprovo…');reconnectT=setTimeout(()=>startPlayerPeer(code),4000)}
  });
 }
@@ -825,7 +830,7 @@ async function joinOnline(code){
  lss('lif_name',name);await getPid();await iceCfg();
  const h=ls('lif_host',null);
  if(h&&h.G&&h.G.code===code&&h.G.host===PID){G=h.G;acts=h.acts||{};VIEW='online';lastSpoken=G.step;startHostPeer(code,false);return render()}
- lss('lif_last',code);G=null;acts={};VIEW='online';lastSpoken=-1;startPlayerPeer(code);render();
+ lss('lif_last',code);G=null;acts={};VIEW='online';lastSpoken=-1;JS={stage:'server',code,tries:0,t0:Date.now()};startPlayerPeer(code);render();
 }
 
 
@@ -843,6 +848,8 @@ function wake(){
  else if(!(hostConn&&hostConn.open)){iceCfg().then(()=>startPlayerPeer(G.code))}
 }
 document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);
+
+setInterval(()=>{if(VIEW==='online'&&!G&&JS.code&&JS.stage!=='missing'&&JS.stage!=='slow'&&Date.now()-JS.t0>15000){JS.stage='slow';render()}},1000);
 
 /* ===== Locale ===== */
 const saveLocal=()=>{if(G&&G.mode==='local')lss('lif_local',G);else if(G&&G.mode==='deal')lss('lif_deal',G)};
@@ -1032,7 +1039,7 @@ function vDeal(){
 }
 function vLobby(g){
  const host=g.host===PID,me=pl(g,PID),err=canStart(g);
- const body=`<div class="codebox"><p class="lbl">Codice della partita</p><div class="code">${esc(g.code)}</div><p class="sub">Le altre persone aprono l’app, toccano «Un telefono a testa» e inseriscono questo codice.</p>${CAN_LINK&&host?`<button class="btn" data-a="copylink">Copia il link della partita</button>`:''}</div>
+ const body=`<div class="codebox"><p class="lbl">Codice della partita</p><div class="code">${esc(g.code)}</div><p class="sub">Le altre persone aprono l’app, toccano «Un telefono a testa» e inseriscono questo codice.</p>${CAN_LINK&&host?`<button class="btn" data-a="copylink">Copia il link della partita</button>`:''}${host?`<p class="lbl" style="margin:12px 0 0">${netReady()?'● Villaggio aperto: si può entrare':'○ Apro il villaggio…'}</p>`:''}</div>
  ${villageCard(g,host)}${secT(`Nel villaggio · ${g.players.length}`)}<div class="plist c">${g.players.map(p=>`<span class="pl ${p.id===g.host?'host':''}">${esc(p.name)}${host&&p.id!==PID?`<button data-a="kick" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>`:''}</span>`).join('')}</div>${me?'':'<p class="sub">Entrata nel villaggio in corso…</p>'}
  ${g.set.remote?`<p class="note">Si gioca a distanza: avviate anche una chiamata di gruppo (WhatsApp, Discord, Meet…) per parlare di giorno.</p>`:''}${vRolesCfg(g,host)}${vSettings(g,host)}${host||g.set.remote?voiceSec():''}`;
  const bar=host?`${err?`<p class="hint warn">${err}</p>`:''}<button class="btn big red" data-a="ostart" ${err?'disabled':''}>Inizia la partita</button>`:`<p class="hint">Si aspetta che ${esc(nm(g,g.host))} avvii la partita</p>`;
@@ -1047,7 +1054,11 @@ function hostPanel(g){
 }
 function vOnline(){
  const g=G;
- if(!g||!g.players)return g&&g.kicked?.includes(PID)?scr(topNav('Fuori',{back:'home'}),`<div class="vision">${IC.out}<p class="sub">L’host ti ha tolto dalla partita.</p></div>`):scr(topNav('Collegamento',{back:'home'}),`<div class="pass">${IC.sig}<p class="lbl">Collegamento al villaggio…</p></div>`);
+ if(!g||!g.players){if(g&&g.kicked?.includes(PID))return scr(topNav('Fuori',{back:'home'}),`<div class="vision">${IC.out}<p class="sub">L’host ti ha tolto dalla partita.</p></div>`);
+  const J=joinInfo()||{stage:''},cd=esc(J.code||ls('lif_last','')||'');
+  const msg={server:'Mi collego al servizio che unisce i telefoni…',host:`Cerco la partita ${cd}…`,ok:'Entro nel villaggio…'}[J.stage]||'Collegamento al villaggio…';
+  if(J.stage==='slow'||J.stage==='missing')return scr(topNav('Collegamento',{back:'home'}),`<div class="vision">${IC.out}<h2>${J.stage==='missing'?'Partita non trovata':'Ci vuole troppo'}</h2></div><div class="card"><p>${J.stage==='missing'?`Non trovo nessuna partita aperta con il codice <b>${cd}</b>.`:`Non riesco ancora a raggiungere il telefono che ha creato la partita <b>${cd}</b>.`}</p><p class="mut">Controlla che:</p><ul class="tips"><li>il codice sia giusto;</li><li>chi ha creato la partita abbia l’app aperta e lo schermo acceso;</li><li>non stiate provando con due schede sullo stesso telefono: la scheda in secondo piano si addormenta;</li><li>se siete su reti diverse o con i dati mobili, provate tutti sulla stessa Wi-Fi.</li></ul></div>`,`<button class="btn big red" data-a="rejoin">Riprova</button><button class="btn ghost" data-a="home">Annulla</button>`);
+  return scr(topNav('Collegamento',{back:'home'}),`<div class="pass">${IC.sig}<p class="lbl">${msg}</p><p class="mut" style="max-width:22em">Può volerci qualche secondo.</p></div>`)}
  if(g.kicked?.includes(PID))return scr(topNav('Fuori',{back:'home'}),`<div class="vision">${IC.out}<p class="sub">L’host ti ha tolto dalla partita.</p></div>`);
  if(g.status==='lobby')return vLobby(g);
  const me=pl(g,PID);if(!me)return scr(topNav('Partita',{back:'home'}),`<div class="vision">${IC.out}<p class="sub">Questa partita è iniziata senza di te.</p></div>`);
