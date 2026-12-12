@@ -388,6 +388,7 @@ select{font:500 16px Rubik,system-ui,sans-serif;width:100%;min-height:50px;paddi
 #veil h2.long{font-size:clamp(40px,11vw,76px)}
 .tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
 .nvbox{margin:12px 0 0;font-size:14px}.nvbox p{margin:0 0 6px}.nvbar{height:6px;background:#2a0d0f;overflow:hidden;margin:6px 0}.nvbar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.mname{font-size:20px;font-weight:700;margin:6px 0 0;color:var(--white)}
 </style>
 </head>
 <body data-ph="home">
@@ -946,7 +947,7 @@ const heroArt=(cls='')=>`<div class="hero ${cls}"><div class="hbg"></div><img cl
 const LOGO=(cls='')=>`<h1 class="logo ${cls}">Lupus<em>in</em>Tabula</h1>`;
 const secT=t=>`<p class="sec-t"><span>${t}</span></p>`;
 function rolecard(r,{name,orig,extra=''}={}){return `<div class="rc"><div class="art">${art(r)}</div>${name?`<p class="lbl who">Il ruolo di ${esc(name)}</p>`:''}<h2>${ROLES[r].n}</h2><span class="team">${TEAMS[ROLES[r].t]}</span><p>${ROLES[r].d}</p>${orig&&orig!==r?`<p class="mut">Prima avevi il ruolo di ${ROLES[orig].n}: ora hai quello di ${ROLES[r].n}.</p>`:''}${extra}</div>`}
-function mates(g,id){const r=R(g,id);if(r!=='lupo'&&r!=='massone')return'';const o=g.players.filter(p=>p.id!==id&&R(g,p.id)===r);return `<div class="mates"><p class="lbl">${r==='lupo'?'Il tuo branco':'Gli altri Massoni'}</p>${o.length?`<div class="plist c">${o.map(p=>`<span class="pl">${esc(p.name)}</span>`).join('')}</div>`:`<p class="mut">${r==='lupo'?'Nel branco ci sei solo tu: caccia in solitaria.':'Non ci sono altri Massoni.'}</p>`}</div>`}
+function mates(g,id){const r=R(g,id);if(r!=='lupo'&&r!=='massone')return'';const o=g.players.filter(p=>p.id!==id&&R(g,p.id)===r);return `<div class="mates"><p class="lbl">${r==='lupo'?'Il tuo branco':'Gli altri Massoni'}</p>${o.length?`<p class="mname">${lst(o.map(p=>esc(p.name)))}</p>`:`<p class="mut">${r==='lupo'?'Nel branco ci sei solo tu: caccia in solitaria.':'Non ci sono altri Massoni.'}</p>`}</div>`}
 const pcard=(r)=>`<div class="pc"><div class="art">${art(r)}</div><h2>${ROLES[r].n}</h2><span class="team">${TEAMS[ROLES[r].t]}</span><p>${ROLES[r].d}</p></div>`;
 const flipcard=(g,id)=>{const r=R(g,id),o=g.x.orig?.[id];return `<p class="lbl fwho">Il ruolo di ${esc(nm(g,id))}</p><div class="flip${flipped?' on':''}"><div class="in"><div class="face back" data-a="flip" role="button" tabindex="0" aria-label="Scopri il tuo ruolo">${CARDBACK}</div><div class="face front" data-a="flip">${pcard(r)}</div></div></div>${flipped?`<div class="fextra">${o&&o!==r?`<p class="mut">Prima avevi il ruolo di ${ROLES[o].n}: ora hai quello di ${ROLES[r].n}.</p>`:''}${mates(g,id)}</div>`:`<p class="lbl fhint">Tocca la carta per scoprirla</p>`}`};
 const roleChip=(g,id,open)=>open?`<div class="mychip">${mini(R(g,id))}<div><small>Il tuo ruolo</small><b>${ROLES[R(g,id)].n}</b></div></div>`:`<button class="mychip" data-a="role"><span class="mini hid">${IC.eye}</span><div><small>Il tuo ruolo è nascosto</small><b>Tocca per vederlo</b></div></button>`;
