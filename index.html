@@ -386,6 +386,7 @@ select{font:500 16px Rubik,system-ui,sans-serif;width:100%;min-height:50px;paddi
 #veil h2 .w{display:inline-block;white-space:nowrap}
 #veil h2.long{font-size:clamp(40px,11vw,76px)}
 .tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
+.nvbox{margin:12px 0 0;font-size:14px}.nvbox p{margin:0 0 6px}.nvbar{height:6px;background:#2a0d0f;overflow:hidden;margin:6px 0}.nvbar i{display:block;height:100%;background:var(--red);transition:width .4s}
 </style>
 </head>
 <body data-ph="home">
@@ -603,6 +604,7 @@ if(typeof module!=='undefined')module.exports={T,noVoteToday,packAgree,WIN,WTITL
 </script>
 <script>
 {
+const NEURAL_BASE='voce/';
 /* ===== Illustrazioni (originali, stile linoleum) ===== */
 const INK='#120c0a',OCH='#eba54f',BONE='#f2e8d4',RUST='#800000',VERM='#b01818',DARK='#4a0000';
 const eye=(x,y,s=1,c=OCH)=>`<path d="M${x-13*s} ${y}Q${x} ${y-10*s} ${x+13*s} ${y}Q${x} ${y+10*s} ${x-13*s} ${y}Z" fill="${c}"/><path d="M${x} ${y-7*s}V${y+7*s}" stroke="${INK}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
@@ -652,7 +654,34 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 const splitS=t=>(String(t).match(/[^.!?…]+[.!?…]*/g)||[String(t)]).map(x=>x.trim()).filter(Boolean);
 function itVoices(){try{return speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang||''))}catch{return[]}}
 function bestVoice(){const vs=itVoices();const sc=x=>(/(natural|neural|premium|enhanced|migliorat|siri|online)/i.test(x.name)?4:0)+(/google/i.test(x.name)?3:0)+(/(alice|federica|luca|paola|elsa|isabella|diego|giorgio|emma|cosimo)/i.test(x.name)?1:0)+(/^it[-_]IT$/i.test(x.lang||'')?1:0);return vs.slice().sort((a,b)=>sc(b)-sc(a))[0]||null}
-function webSpeak(t){try{speechSynthesis.cancel();const v=bestVoice(),parts=splitS(t);parts.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s);u.lang='it-IT';u.rate=.9;u.pitch=.95;if(v)u.voice=v;if(i===0)u.onstart=()=>{try{duck(true)}catch{}};if(i===parts.length-1){u.onend=u.onerror=()=>{try{duck(false)}catch{}}}speechSynthesis.speak(u)})}catch{}}
+function deviceSpeak(t){try{speechSynthesis.cancel();const v=bestVoice(),parts=splitS(t);parts.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s);u.lang='it-IT';u.rate=.9;u.pitch=.95;if(v)u.voice=v;if(i===0)u.onstart=()=>{try{duck(true)}catch{}};if(i===parts.length-1){u.onend=u.onerror=()=>{try{duck(false)}catch{}}}speechSynthesis.speak(u)})}catch{}}
+/* ===== Voce naturale "Paola" (rete neurale che gira sul telefono) ===== */
+const NV={state:'off',pct:0,id:'it_IT-paola-medium',gen:0,el:null,mod:null,sess:null,q:Promise.resolve()};
+const nvOK=()=>typeof NEURAL_BASE!=='undefined'&&typeof WebAssembly==='object';
+async function nvMod(){if(!NV.mod)NV.mod=await import(new URL(NEURAL_BASE+'piper-tts-web.js',location.href).href);return NV.mod}
+function nvPaths(){const b=new URL(NEURAL_BASE,location.href).href;return{onnxWasm:b+'ort/',piperData:b+'phonemize/piper_phonemize.data',piperWasm:b+'phonemize/piper_phonemize.wasm'}}
+let nvT=0;function nvTick(force){const n=Date.now();if(force||n-nvT>500){nvT=n;try{onVoiceStatus()}catch{}}}
+async function nvPrepare(){
+ if(!nvOK()||NV.state==='ready'||NV.state==='loading')return;NV.state='loading';NV.pct=0;nvTick(true);
+ try{const m=await nvMod();NV.sess=await m.TtsSession.create({voiceId:NV.id,wasmPaths:nvPaths(),progress:p=>{if(p&&p.total&&/\.onnx$/.test(String(p.url))){NV.pct=Math.round(p.loaded*100/p.total);nvTick()}}});await nvPredict('Pronto.');NV.state='ready'}
+ catch(e){console.warn('voce naturale',e);NV.state='fail';NV.sess=null}
+ nvTick(true);
+}
+function nvPredict(t){const p=NV.q.then(()=>NV.sess.predict(t));NV.q=p.catch(()=>{});return p}
+function nvUnlock(){if(NV.el)return;try{NV.el=new Audio();NV.el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';const p=NV.el.play();if(p&&p.catch)p.catch(()=>{})}catch{}}
+document.addEventListener('pointerdown',nvUnlock,{capture:true,once:true});
+function nvPlay(blob,my){return new Promise(res=>{if(my!==NV.gen)return res();const el=NV.el||(NV.el=new Audio());const u=URL.createObjectURL(blob);const done=()=>{el.onended=el.onerror=null;URL.revokeObjectURL(u);res()};el.onended=done;el.onerror=done;el.src=u;try{const p=el.play();if(p&&p.catch)p.catch(done)}catch{done()}})}
+async function nvSpeak(t){
+ const my=++NV.gen;try{speechSynthesis.cancel()}catch{}try{NV.el&&NV.el.pause()}catch{}
+ const parts=splitS(t);if(!parts.length)return;const first=parts[0],rest=parts.slice(1).join(' ');
+ try{duck(true)}catch{}
+ try{const w1=await nvPredict(first);if(my!==NV.gen)return;const p2=rest?nvPredict(rest):null;await nvPlay(w1,my);if(p2){const w2=await p2;if(my!==NV.gen)return;await nvPlay(w2,my)}}
+ catch(e){console.warn(e);if(my===NV.gen){NV.state='fail';deviceSpeak(t)}return}
+ if(my===NV.gen)try{duck(false)}catch{}
+}
+function webSpeak(t){if(NV.state==='ready'&&NV.sess)nvSpeak(t);else{NV.gen++;deviceSpeak(t)}}
+if(nvOK()&&ls('lif_voice',false)){nvMod().then(m=>m.stored()).then(s=>{if(s&&s.includes(NV.id))nvPrepare()}).catch(()=>{})}
+
 
 const RATES={lenta:.8,normale:.9,veloce:1};
 const vRate=()=>RATES[ls('lif_rate','normale')]||.9;
@@ -965,7 +994,13 @@ function vSettings(g,ed){
  return `<details class="card" ${det('d-rules',false)}><summary>Regole della casa</summary>${online?`<label>Dove giocate?</label>${seg('remote',[['0','Nella stessa stanza'],['1','A distanza']],s.remote?'1':'0')}`:''}${t('noVote1','Il primo giorno non si vota')}${t('firstKill','La prima notte il branco caccia')}${t('healSelf','La Curatrice può proteggersi')}${t('healRepeat','La Curatrice può proteggere la stessa persona due notti di fila')}${t('revealDead','Svela il ruolo di chi lascia il villaggio')}<label>Se il branco non è d’accordo</label>${seg('pack',[['wait','Si rivota'],['maj','Decide la maggioranza'],['none','Nessuna preda']],s.pack)}<label>Se il voto finisce in parità</label>${seg('tie',[['revote','Ballottaggio'],['none','Nessuna persona esce'],['random','A sorte']],s.tie)}<label>Timer per discutere</label>${seg('timer',[[0,'Nessuno'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[420,'7 min']],s.timer)}</details>`;
 }
 const HASCV=()=>false;
-function voiceTog(){return `<button class="tog" data-a="voice" aria-pressed="${voice}"><span>${IC.sound} Narratore a voce<small>Racconta la storia del villaggio ad alta voce da questo telefono: cambia a ogni partita.</small></span><i></i></button>${voice?(itVoices().length?`<div class="row"><button class="btn ghost" data-a="vtest">Prova la voce</button></div>`:`<p class="note">Su questo dispositivo non trovo una voce italiana: il racconto potrebbe uscire con un accento straniero. Puoi aggiungerla dalle impostazioni (Sintesi vocale o Contenuti letti ad alta voce).</p>`):''}<button class="tog" data-a="amb" aria-pressed="${amb}"><span>${IC.sound} Musica d’atmosfera<small>Un valzer cupo da carillon: lento di notte, più vivace di giorno, con ululati e campane.</small></span><i></i></button>`}
+function nvStatus(){if(!nvOK())return'';
+ if(NV.state==='loading')return `<div class="nvbox"><p>Scarico la voce naturale del narratore${NV.pct?`: ${NV.pct}%`:'…'}</p><div class="nvbar"><i style="width:${NV.pct}%"></i></div><p class="mut">Solo la prima volta: circa 100 MB, meglio con il Wi-Fi. Intanto si usa la voce del telefono.</p></div>`;
+ if(NV.state==='ready')return `<p class="ok" style="justify-content:flex-start">${IC.check}<span>Voce naturale pronta.</span></p>`;
+ if(NV.state==='fail')return `<div class="nvbox"><p>Non è stato possibile caricare la voce naturale: per ora si usa quella del telefono.</p><button class="btn ghost" data-a="nvretry">Riprova</button></div>`;
+ return '';}
+function onVoiceStatus(){if(VIEW==='setup'||VIEW==='online'&&G&&G.status==='lobby'||sheet){const el=document.getElementById('nvst');if(el)el.innerHTML=nvStatus();else render()}}
+function voiceTog(){return `<button class="tog" data-a="voice" aria-pressed="${voice}"><span>${IC.sound} Narratore a voce<small>Racconta la storia del villaggio ad alta voce da questo telefono: cambia a ogni partita.</small></span><i></i></button>${voice?`<div id="nvst">${nvStatus()}</div>${!nvOK()&&!itVoices().length?`<p class="note">Su questo dispositivo non trovo una voce italiana: il racconto potrebbe uscire con un accento straniero.</p>`:''}<div class="row"><button class="btn ghost" data-a="vtest">Prova la voce</button></div>`:''}<button class="tog" data-a="amb" aria-pressed="${amb}"><span>${IC.sound} Musica d’atmosfera<small>Un valzer cupo da carillon: lento di notte, più vivace di giorno, con ululati e campane.</small></span><i></i></button>`}
 function vSheet(g){
  if(!sheet||!g)return'';const host=g.mode==='online'&&g.host===PID;
  return `<div class="sheet" data-a="closesheet"><div class="sh" data-stop="1"><p class="lbl">Menu della partita</p>
@@ -1152,7 +1187,7 @@ const H={
  pack:v=>editLobby(()=>{G.set.pack=v}),
  remote:v=>editLobby(()=>{G.set.remote=v==='1'}),
  timer:v=>editLobby(()=>{G.set.timer=Number(v)}),
- voice:()=>{voice=!voice;lss('lif_voice',voice);if(voice)speak('Il narratore è con voi.',true);else{try{speechSynthesis.cancel()}catch{}}render()},
+ voice:()=>{voice=!voice;lss('lif_voice',voice);if(voice){nvPrepare();speak('Il narratore è con voi.',true)}else{try{speechSynthesis.cancel()}catch{}}render()},
  repeat:()=>speak(G?.say,true),
  lstart:()=>{if(canStart(G))return toast(canStart(G));startGame(G);VIEW='local';lastSpoken=G.step-1;veilStep=0;syncLocal()},
  iam:()=>{G.L.sub='act';flipped=false;saveLocal();render()},
@@ -1182,6 +1217,7 @@ const H={
  dice:()=>{let v=G.village;while(v===G.village)v=pk(VILLAGES);DR.village=null;editLobby(()=>{G.village=v})},
  vrate:v=>{lss('lif_rate',v);render();speak('Così racconterò la storia.',true)},
  amb:()=>{amb=!amb;lss('lif_amb',amb);if(amb){ambStart();AMB.mode='off';ambSet('night')}else ambSet('off');render()},
+ nvretry:()=>{NV.state='off';nvPrepare()},
  vtest:()=>speak(`Benvenuti a ${G?.village||'Valnera'}. Questa è la voce del narratore.`,true),
  deal:()=>{const d=ls('lif_deal',null);G=d&&d.mode==='deal'?d:newGame('deal');if(G.status!=='lobby'){backToLobby(G);G.D=null}VIEW='setup';saveLocal();render()},
  dstart:()=>{if(canStart(G))return toast(canStart(G));startGame(G);G.D={i:0,sub:'pass'};flipped=false;VIEW='deal';saveLocal();render()},
