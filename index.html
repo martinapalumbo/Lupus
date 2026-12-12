@@ -609,6 +609,7 @@ if(typeof module!=='undefined')module.exports={T,noVoteToday,packAgree,WIN,WTITL
 </script>
 <script>
 {
+const NEURAL_BASE='voce/';
 /* ===== Illustrazioni (originali, stile linoleum) ===== */
 const INK='#120c0a',OCH='#eba54f',BONE='#f2e8d4',RUST='#800000',VERM='#b01818',DARK='#4a0000';
 const eye=(x,y,s=1,c=OCH)=>`<path d="M${x-13*s} ${y}Q${x} ${y-10*s} ${x+13*s} ${y}Q${x} ${y+10*s} ${x-13*s} ${y}Z" fill="${c}"/><path d="M${x} ${y-7*s}V${y+7*s}" stroke="${INK}" stroke-width="${2.6*s}" stroke-linecap="round"/>`;
@@ -1001,7 +1002,7 @@ function vSettings(g,ed){
 const HASCV=()=>false;
 function nvStatus(){if(!nvOK())return'';
  if(NV.state==='loading')return `<div class="nvbox"><p>Scarico la voce naturale del narratore${NV.pct?`: ${NV.pct}%`:'…'}</p><div class="nvbar"><i style="width:${NV.pct}%"></i></div><p class="mut">Solo la prima volta: circa 100 MB, meglio con il Wi-Fi. Intanto si usa la voce del telefono.</p></div>`;
- if(NV.state==='ready')return `<p class="ok" style="justify-content:flex-start">${IC.check}<span>Voce naturale pronta.</span></p>`;
+ if(NV.state==='ready')return '';
  if(NV.state==='fail')return `<div class="nvbox"><p>Non è stato possibile caricare la voce naturale: per ora si usa quella del telefono.</p><button class="btn ghost" data-a="nvretry">Riprova</button></div>`;
  return '';}
 function onVoiceStatus(){if(VIEW==='setup'||VIEW==='online'&&G&&G.status==='lobby'||sheet){const el=document.getElementById('nvst');if(el)el.innerHTML=nvStatus();else render()}}
