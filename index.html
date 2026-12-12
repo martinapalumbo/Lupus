@@ -176,10 +176,11 @@ details>summary::before{content:"+";color:var(--red);margin-right:10px;font:800 
 .team{display:inline-block;font:700 10.5px Rubik,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:4px 14px;background:var(--red);color:var(--white);margin:8px 0 10px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%,6px 50%)}
 .rc p{font-size:14.5px;line-height:1.45;margin:0 6px 8px}
 .mates{border-top:1px dashed var(--line);margin:10px 6px 0;padding-top:10px}
-.flip{perspective:1400px;margin:6px auto 0;width:min(70vw,290px,calc((100dvh - 250px)*63/88))}
-.flip .in{display:grid;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip{perspective:1400px;margin:6px auto 0;width:min(70vw,290px);width:min(70vw,290px,calc((100dvh - 250px)*63/88))}
+.flip .in{position:relative;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.flip .in::before{content:"";display:block;padding-top:139.68%}
 .flip.on .in{transform:rotateY(180deg)}
-.flip .face{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;aspect-ratio:63/88;width:100%}
+.flip .face{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .flip .front{transform:rotateY(180deg)}
 .pc{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--pan);border:2px solid var(--red);padding:7px 7px 10px;box-shadow:0 0 0 5px var(--ink),0 0 0 6px var(--line),0 24px 60px rgba(0,0,0,.6);overflow:hidden}
 .pc .art{flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:var(--rust)}
@@ -190,8 +191,8 @@ details>summary::before{content:"+";color:var(--red);margin-right:10px;font:800 
 .pc p{font-size:clamp(11.5px,3.3vw,13px);line-height:1.35;margin:0 4px}
 .fwho{text-align:center;margin:4px 0 8px}.fhint{text-align:center;margin:16px 0 0}.fextra{max-width:300px;margin:18px auto 0;text-align:center}
 .flip.on .back,.flip:not(.on) .front{pointer-events:none}
-.flip .back{border:0;padding:0;background:none;cursor:pointer;display:block;position:relative;overflow:hidden;box-shadow:0 0 0 5px var(--ink),0 0 0 6px var(--line),0 24px 60px rgba(0,0,0,.6);animation:bob 2.8s ease-in-out infinite}
-.flip .back svg{width:100%;height:100%;display:block}
+.flip .back{border:0;padding:0;margin:0;background:none;cursor:pointer;display:block;-webkit-appearance:none;appearance:none;overflow:hidden;box-shadow:0 0 0 5px var(--ink),0 0 0 6px var(--line),0 24px 60px rgba(0,0,0,.6);animation:bob 2.8s ease-in-out infinite}
+.flip .back svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .mychip{display:flex;align-items:center;gap:12px;width:100%;background:var(--pan2);border:1px solid var(--line);padding:6px 12px 6px 6px;color:var(--white);cursor:pointer;font:inherit;text-align:left;margin-top:4px}
 .mychip .mini{width:46px;height:46px}
@@ -947,7 +948,7 @@ const secT=t=>`<p class="sec-t"><span>${t}</span></p>`;
 function rolecard(r,{name,orig,extra=''}={}){return `<div class="rc"><div class="art">${art(r)}</div>${name?`<p class="lbl who">Il ruolo di ${esc(name)}</p>`:''}<h2>${ROLES[r].n}</h2><span class="team">${TEAMS[ROLES[r].t]}</span><p>${ROLES[r].d}</p>${orig&&orig!==r?`<p class="mut">Prima avevi il ruolo di ${ROLES[orig].n}: ora hai quello di ${ROLES[r].n}.</p>`:''}${extra}</div>`}
 function mates(g,id){const r=R(g,id);if(r!=='lupo'&&r!=='massone')return'';const o=g.players.filter(p=>p.id!==id&&R(g,p.id)===r);return `<div class="mates"><p class="lbl">${r==='lupo'?'Il tuo branco':'Gli altri Massoni'}</p>${o.length?`<div class="plist c">${o.map(p=>`<span class="pl">${esc(p.name)}</span>`).join('')}</div>`:`<p class="mut">${r==='lupo'?'Nel branco ci sei solo tu: caccia in solitaria.':'Non ci sono altri Massoni.'}</p>`}</div>`}
 const pcard=(r)=>`<div class="pc"><div class="art">${art(r)}</div><h2>${ROLES[r].n}</h2><span class="team">${TEAMS[ROLES[r].t]}</span><p>${ROLES[r].d}</p></div>`;
-const flipcard=(g,id)=>{const r=R(g,id),o=g.x.orig?.[id];return `<p class="lbl fwho">Il ruolo di ${esc(nm(g,id))}</p><div class="flip${flipped?' on':''}"><div class="in"><button class="face back" data-a="flip" aria-label="Scopri il tuo ruolo">${CARDBACK}</button><div class="face front" data-a="flip">${pcard(r)}</div></div></div>${flipped?`<div class="fextra">${o&&o!==r?`<p class="mut">Prima avevi il ruolo di ${ROLES[o].n}: ora hai quello di ${ROLES[r].n}.</p>`:''}${mates(g,id)}</div>`:`<p class="lbl fhint">Tocca la carta per scoprirla</p>`}`};
+const flipcard=(g,id)=>{const r=R(g,id),o=g.x.orig?.[id];return `<p class="lbl fwho">Il ruolo di ${esc(nm(g,id))}</p><div class="flip${flipped?' on':''}"><div class="in"><div class="face back" data-a="flip" role="button" tabindex="0" aria-label="Scopri il tuo ruolo">${CARDBACK}</div><div class="face front" data-a="flip">${pcard(r)}</div></div></div>${flipped?`<div class="fextra">${o&&o!==r?`<p class="mut">Prima avevi il ruolo di ${ROLES[o].n}: ora hai quello di ${ROLES[r].n}.</p>`:''}${mates(g,id)}</div>`:`<p class="lbl fhint">Tocca la carta per scoprirla</p>`}`};
 const roleChip=(g,id,open)=>open?`<div class="mychip">${mini(R(g,id))}<div><small>Il tuo ruolo</small><b>${ROLES[R(g,id)].n}</b></div></div>`:`<button class="mychip" data-a="role"><span class="mini hid">${IC.eye}</span><div><small>Il tuo ruolo è nascosto</small><b>Tocca per vederlo</b></div></button>`;
 const ACT_T={kill:['Chi sbranare?','Il branco sceglie la preda di stanotte.'],see:['Chi scrutare?','Scoprirai se fa parte del branco.'],heal:['Chi proteggere?','Se il branco attacca quella persona, si salva.'],owl:['Chi indicare?','Domani al voto partirà con un voto contro.'],copy:['Di chi copiare il ruolo?','Se è Lupo o Veggente diventa tuo, altrimenti diventi Contadino.'],medium:['La visione','All’alba scoprirai se l’ultima persona cacciata dal villaggio faceva parte del branco.'],none:['Chi sospetti?','Stanotte non hai azioni. Scegli comunque un nome: così nessuno capisce il tuo ruolo da come tocchi lo schermo.'],wolf1:['Il branco si riconosce','Stanotte niente caccia. Tocca comunque un nome per non farti scoprire.']};
 function nightBody(g,id,{submitted,pack,open}){
