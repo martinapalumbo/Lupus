@@ -386,9 +386,9 @@ predictChunk_fn = async function(text) {
     ]);
   });
   const speakerId = 0;
-  const noiseScale = __privateGet(this, _modelConfig).inference.noise_scale;
-  const lengthScale = __privateGet(this, _modelConfig).inference.length_scale;
-  const noiseW = __privateGet(this, _modelConfig).inference.noise_w;
+  const noiseScale = __privateGet(this, _modelConfig).inference.noise_scale * 1.15;
+  const lengthScale = __privateGet(this, _modelConfig).inference.length_scale * 1.12;
+  const noiseW = __privateGet(this, _modelConfig).inference.noise_w * 1.2;
   const session = __privateGet(this, _ortSession);
   const feeds = {
     input: new (__privateGet(this, _ort)).Tensor("int64", phonemeIds, [1, phonemeIds.length]),

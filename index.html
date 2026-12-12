@@ -299,7 +299,7 @@ body.embers-on #embers{opacity:1}
 .splash .orn,.mhead .orn{animation:rise .9s .35s cubic-bezier(.2,.8,.2,1) both}
 .splash .logo{animation:inkin 1.1s .5s cubic-bezier(.2,.8,.2,1) both}
 .splash .blinker{animation:rise .6s 1.2s both,blink 1.6s 1.8s ease-in-out infinite}
-@keyframes inkin{from{opacity:0;filter:blur(8px);transform:scale(1.18);letter-spacing:.12em}}
+@keyframes inkin{from{opacity:0;transform:scale(1.12)}}
 /* entrata delle scene */
 .enter .top{animation:fade .5s both}
 .enter .bd>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
@@ -320,10 +320,10 @@ body.embers-on #embers{opacity:1}
 .enter .xx path{stroke-dasharray:130;stroke-dashoffset:130;animation:draw .7s .45s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .enter .pass .sig,.enter .vision svg.big{animation:sigin 1s cubic-bezier(.2,.8,.2,1) both}
-@keyframes sigin{from{opacity:0;transform:scale(.6) rotate(-12deg);filter:blur(4px)}}
+@keyframes sigin{from{opacity:0;transform:scale(.6) rotate(-12deg)}}
 svg.sig{animation:pulse 3s 1s ease-in-out infinite}
 .enter .pass .who{animation:slam .7s .15s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes slam{from{opacity:0;transform:scale(1.6);filter:blur(6px)}}
+@keyframes slam{from{opacity:0;transform:scale(1.5)}}
 .enter .prompt{animation:inkin .7s .05s cubic-bezier(.2,.8,.2,1) both}
 .flip .back::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;animation:shine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes shine{from{background-position:130% 0}to{background-position:-130% 0}}
@@ -346,8 +346,8 @@ svg.sig{animation:pulse 3s 1s ease-in-out infinite}
 .vring{position:absolute;left:50%;top:42%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:1px solid rgba(200,16,46,.6);animation:ringout 2.2s ease-out infinite;pointer-events:none}
 @keyframes ringout{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
 #veil h2 span{display:inline-block;animation:letter .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.25s + var(--d))}
-@keyframes letter{from{opacity:0;transform:translateY(30px) rotate(8deg);filter:blur(6px)}}
-#veil h2{animation:none}
+@keyframes letter{from{opacity:0;transform:translateY(30px)}}
+#veil h2{animation:rise .8s .2s cubic-bezier(.2,.8,.2,1) both;max-width:94vw;overflow-wrap:anywhere;line-height:.95}
 #veil.ph-night .vi svg,#veil.ph-reveal .vi svg{animation:moonrise 1.2s cubic-bezier(.2,.8,.2,1) both,pulse 2.4s 1.2s ease-in-out infinite}
 #veil.ph-day .vi svg{animation:moonrise 1.2s cubic-bezier(.2,.8,.2,1) both,spin 18s 1.2s linear infinite}
 @keyframes moonrise{from{opacity:0;transform:translateY(60px) scale(.7)}}
@@ -389,6 +389,9 @@ select{font:500 16px Rubik,system-ui,sans-serif;width:100%;min-height:50px;paddi
 .tips{margin:6px 0 0;padding-left:20px}.tips li{margin:4px 0}
 .nvbox{margin:12px 0 0;font-size:14px}.nvbox p{margin:0 0 6px}.nvbar{height:6px;background:#2a0d0f;overflow:hidden;margin:6px 0}.nvbar i{display:block;height:100%;background:var(--red);transition:width .4s}
 .mname{font-size:20px;font-weight:700;margin:6px 0 0;color:var(--white)}
+
+#veil .vi svg,svg.sig,.flip .back,.cover,.himg,#bgd svg,.mc,.gc,.tok .av{will-change:transform}
+#veil{will-change:opacity}
 </style>
 </head>
 <body data-ph="home">
@@ -635,7 +638,7 @@ const MOON=`<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)"><p
 const DDS={x:'<path d="M5 5L27 27M27 5L5 27"/>',o:'<circle cx="16" cy="16" r="10"/><path d="M4 28L28 4"/>',s:'<path d="M16 2V30M5 12L27 7M7 23L25 19"/>',t:'<path d="M16 30V6M6 13Q16 2 26 13M6 13V5M26 13V5"/>',z:'<path d="M21 2L8 18H24L11 30"/>',c:'<path d="M16 2V30M8 9H24M10 16H22"/>'};
 const dd=(k,x,y,r=0,s=30,cls='dd')=>`<svg class="${cls}" style="left:${x};top:${y};width:${s}px;height:${s}px;transform:rotate(${r}deg)" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#f5ede8" stroke-width="2.6" stroke-linecap="round" filter="url(#ink)">${DDS[k]}</g></svg>`;
 const ORN=`<svg class="orn" viewBox="0 0 96 44" aria-hidden="true"><g fill="none" stroke="#c8102e" stroke-width="3" stroke-linecap="round" filter="url(#ink)"><path d="M48 2V42M38 12H58M41 22H55"/><path d="M8 26L24 18M14 16L20 30M88 26L72 18M82 16L76 30"/><path d="M30 6L34 12M66 6L62 12M28 34L33 30M68 34L63 30"/></g></svg>`;
-const FLAMES=(()=>{let a='',b='';for(let i=0;i<11;i++){const x=i*38-10,h=40+((i*37)%5)*9;a+=`<path d="M${x} 100C${x} 70 ${x+12} ${100-h} ${x+8} ${88-h}C${x+20} ${96-h} ${x+30} ${100-h*.7} ${x+24} ${70-h*.4}C${x+38} ${84-h*.4} ${x+44} 80 ${x+44} 100Z"/>`;const y=x+19,g=26+((i*53)%4)*7;b+=`<path d="M${y} 100C${y} 80 ${y+8} ${100-g} ${y+6} ${90-g}C${y+16} ${96-g} ${y+22} 86 ${y+22} 100Z"/>`}return `<svg class="flames" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#ink)"><g fill="#7d0a18">${a}</g><g fill="#c8102e">${b}</g></g></svg>`})();
+const FLAMES=(()=>{let a='',b='';for(let i=0;i<11;i++){const x=i*38-10,h=40+((i*37)%5)*9;a+=`<path d="M${x} 100C${x} 70 ${x+12} ${100-h} ${x+8} ${88-h}C${x+20} ${96-h} ${x+30} ${100-h*.7} ${x+24} ${70-h*.4}C${x+38} ${84-h*.4} ${x+44} 80 ${x+44} 100Z"/>`;const y=x+19,g=26+((i*53)%4)*7;b+=`<path d="M${y} 100C${y} 80 ${y+8} ${100-g} ${y+6} ${90-g}C${y+16} ${96-g} ${y+22} 86 ${y+22} 100Z"/>`}return `<svg class="flames" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><g><g fill="#7d0a18">${a}</g><g fill="#c8102e">${b}</g></g></svg>`})();
 const BGD=[dd('x','6%','18%',12,26,''),dd('o','86%','12%',0,30,''),dd('s','90%','46%',-8,32,''),dd('z','4%','58%',6,30,''),dd('t','82%','78%',4,30,''),dd('c','10%','88%',-10,28,''),dd('x','48%','96%',20,22,'')].join('');
 const mini=r=>`<span class="mini">${art(r)}</span>`;
 
@@ -672,12 +675,13 @@ async function nvPrepare(){
 function nvPredict(t){const p=NV.q.then(()=>NV.sess.predict(t));NV.q=p.catch(()=>{});return p}
 function nvUnlock(){if(NV.el)return;try{NV.el=new Audio();NV.el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';const p=NV.el.play();if(p&&p.catch)p.catch(()=>{})}catch{}}
 document.addEventListener('pointerdown',nvUnlock,{capture:true,once:true});
-function nvPlay(blob,my){return new Promise(res=>{if(my!==NV.gen)return res();const el=NV.el||(NV.el=new Audio());const u=URL.createObjectURL(blob);const done=()=>{el.onended=el.onerror=null;URL.revokeObjectURL(u);res()};el.onended=done;el.onerror=done;el.src=u;try{const p=el.play();if(p&&p.catch)p.catch(done)}catch{done()}})}
+function nvPlay(blob,my){return new Promise(res=>{if(my!==NV.gen)return res();const el=NV.el||(NV.el=new Audio());const u=URL.createObjectURL(blob);const done=()=>{el.onended=el.onerror=null;URL.revokeObjectURL(u);res()};el.onended=done;el.onerror=done;el.src=u;try{el.playbackRate=1;el.preservesPitch=true;const p=el.play();if(p&&p.catch)p.catch(done)}catch{done()}})}
 async function nvSpeak(t){
  const my=++NV.gen;try{speechSynthesis.cancel()}catch{}try{NV.el&&NV.el.pause()}catch{}
- const parts=splitS(t);if(!parts.length)return;const first=parts[0],rest=parts.slice(1).join(' ');
+ const parts=splitS(t);if(!parts.length)return;
  try{duck(true)}catch{}
- try{const w1=await nvPredict(first);if(my!==NV.gen)return;const p2=rest?nvPredict(rest):null;await nvPlay(w1,my);if(p2){const w2=await p2;if(my!==NV.gen)return;await nvPlay(w2,my)}}
+ try{let next=nvPredict(parts[0]);
+  for(let i=0;i<parts.length;i++){const w=await next;if(my!==NV.gen)return;next=i+1<parts.length?nvPredict(parts[i+1]):null;await nvPlay(w,my);if(my!==NV.gen)return;if(next)await new Promise(r=>setTimeout(r,/[!?…]$/.test(parts[i])?520:340))}}
  catch(e){console.warn(e);if(my===NV.gen){NV.state='fail';deviceSpeak(t)}return}
  if(my===NV.gen)try{duck(false)}catch{}
 }
@@ -755,7 +759,7 @@ async function getPid(){if(PID)return PID;let id=ls('lif_pid',null);if(!id){id='
 /* ===== Narratore ===== */
 function speak(t,force){if(!t||(!voice&&!force))return;webSpeak(t)}
 const narrator=()=>G&&(G.mode==='local'||G.host===PID||!!G.set?.remote);
-function maybeSpeak(){if(!G)return;if(lastSpoken===-1){lastSpoken=G.step;return}if(G.step!==lastSpoken){lastSpoken=G.step;if(narrator())speak(G.say)}}
+function maybeSpeak(){if(!G)return;if(lastSpoken===-1){lastSpoken=G.step;return}if(G.step!==lastSpoken){lastSpoken=G.step;if(narrator()){const t=G.say,st=G.step;setTimeout(()=>{if(G&&G.step===st)speak(t)},1300)}}}
 
 /* ===== Online: i telefoni si scambiano messaggi tramite un "postino" MQTT pubblico ===== */
 const BROKERS=window.__BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
@@ -1123,7 +1127,7 @@ let veilT=null;
 function showVeil(){
  const g=G;const rm=g.mode==='online'&&g.set.remote;const V={reveal:[IC.cards,g.village||'I ruoli',g.say],night:[IC.moon,`Notte ${g.round}`,g.say+(rm?' Microfoni spenti fino all’alba.':'')],day:[IC.sun,`Giorno ${g.round}`,g.say+(rm?' Microfoni accesi: parlate nella chiamata.':'')],vote:[IC.vote,g.vr>1?'Ballottaggio':'Il voto',g.say],hunter:[IC.aim,'Il Cacciatore',g.say],ended:[IC.sig,'Fine',WIN[g.win?.team]||'']}[g.status];
  if(!V)return;hideVeil(true);
- const el=document.createElement('div');el.id='veil';el.className='ph-'+g.status;el.innerHTML=`<div class="vring"></div><div class="vi">${V[0]}</div><h2 class="${V[1].length>9?'long':''}">${(()=>{let k=0;return V[1].split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span style="--d:${(k++)*45}ms">${esc(c)}</span>`).join('')}</span>`).join(' ')})()}</h2><p>${esc(V[2]||'')}</p><span class="lbl">Tocca per continuare</span>`;
+ const el=document.createElement('div');el.id='veil';el.className='ph-'+g.status;el.innerHTML=`<div class="vring"></div><div class="vi">${V[0]}</div><h2 style="font-size:${(()=>{const L=Math.max(...String(V[1]).split(' ').map(w=>w.length),1);return `min(17vw,${(84/(0.78*L)).toFixed(1)}vw,100px)`})()}">${esc(V[1])}</h2><p>${esc(V[2]||'')}</p><span class="lbl">Tocca per continuare</span>`;
  el.addEventListener('click',()=>hideVeil());document.body.appendChild(el);
  veilT=setTimeout(()=>hideVeil(),Math.min(16000,Math.max(4500,(V[2]||'').length*55)));
 }
